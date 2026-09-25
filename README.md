@@ -10,7 +10,7 @@ pin. Powers up playing 440 Hz concert A; 127 switch-selectable frequencies
 and a heartbeat pilot light. 921 cells, one tile, no bus, no host, no
 software.
 
-- **[Interactive die viewer (2D/3D)](https://joonatanalanampa.github.io/CORDIC/)** — pan around the actual GDS layout
+- **[Interactive die viewer (2D/3D)](https://joaln27.github.io/CORDIC/)** — pan around the actual GDS layout
 - [Datasheet](docs/info.md) — pinout, frequency table, bring-up
 - [Formal proof](formal/) — SymbiYosys k-induction over the engine's
   control path (never hangs, exact schedule, single done per op), on top
