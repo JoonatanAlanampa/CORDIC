@@ -19,6 +19,9 @@ software.
 - [Silicon bring-up](bringup/) — MicroPython self-check for the TT demo
   board RP2040, waiting for the chips (~mid-2027); it is tested today
   against a virtual die, including dice it must reject
+- **[Verified on a real ULX3S 85F](fpga/meter/)** (2026-09-25) — every
+  output bit of every clock, all 128 frequency codes, identical to RTL
+  simulation (389/389 CRC-32 signatures, bit-exact)
 - [FPGA harness](fpga/) — verify the exact ASIC RTL on a ULX3S 85F
   (`powershell -File fpga\synth.ps1`, then `openFPGALoader -b ulx3s fpga\build\cordic_ulx3s.bit`)
 
@@ -36,13 +39,17 @@ engine (irrelevant — the ~70 kHz DDS is fully fed) for 2.6x less area
 
 ## Verification
 
-Four independent layers (see [test/README.md](test/README.md)):
+Five independent layers (see [test/README.md](test/README.md)):
 
 1. **Exhaustive simulation** — all 65,536 input angles vs reference math
 2. **Formal proof** — SymbiYosys k-induction over the control path
 3. **Spectral test** — FFT of the output stream, worst harmonic −65 dBc
 4. **Gate-level simulation** — the same tests re-run in CI against the
    placed-and-routed netlist
+5. **FPGA hardware** — the unchanged RTL on a real ULX3S 85F: a CRC-32 over
+   every `uo_out` byte for 2^20 clocks after reset, all 128 codes, matches
+   simulation bit for bit ([fpga/meter/](fpga/meter/)); CI re-checks the
+   hardware log on every push
 
 Built with the fully open-source flow: Yosys + OpenROAD (LibreLane),
 Icarus/cocotb, SymbiYosys, nextpnr — on the

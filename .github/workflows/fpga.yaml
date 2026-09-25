@@ -1,9 +1,12 @@
 name: fpga
 
+# CORDIC-1 on the ULX3S 85F (fpga/): builds the stock harness and the
+# signature meter from the exact ASIC RTL (nextpnr fails the job if 25 MHz
+# timing is not met), then re-simulates the committed hardware log and
+# demands bit-exact agreement. The hardware itself was run on a real board
+# (fpga/meter/README.md); CI keeps the RTL and that log honest on every push.
 on:
   push:
-    # Comment out (or remove) the following line to run the FPGA workflow on every push:
-    branches: none
   workflow_dispatch:
 
 jobs:
@@ -12,8 +15,30 @@ jobs:
     steps:
       - name: checkout repo
         uses: actions/checkout@v6
-        with:
-          submodules: recursive
 
-      - name: FPGA bitstream for TT ASIC Sim (ICE40UP5K)
-        uses: TinyTapeout/tt-gds-action/fpga/ice40up5k@ttsky26c
+      - name: OSS CAD Suite
+        uses: YosysHQ/setup-oss-cad-suite@v4
+        with:
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: ULX3S harness bitstream
+        run: |
+          mkdir -p ci
+          yosys -q -p "read_verilog -sv src/project.sv src/cordic.sv fpga/ulx3s_top.sv; synth_ecp5 -top ulx3s_top -json ci/cordic.json"
+          nextpnr-ecp5 --85k --package CABGA381 --json ci/cordic.json --lpf fpga/ulx3s.lpf --textcfg ci/cordic.config --seed 1
+          ecppack ci/cordic.config ci/cordic_ulx3s.bit
+
+      - name: ULX3S signature-meter bitstream
+        run: |
+          yosys -q -p "read_verilog -sv src/project.sv src/cordic.sv fpga/meter/meter_core.sv fpga/meter/ulx3s_meter.sv; synth_ecp5 -top ulx3s_meter -json ci/meter.json"
+          nextpnr-ecp5 --85k --package CABGA381 --json ci/meter.json --lpf fpga/meter/ulx3s_meter.lpf --textcfg ci/meter.config --seed 1
+          ecppack ci/meter.config ci/cordic_ulx3s_meter.bit
+
+      - name: hardware log vs RTL simulation (bit-exact)
+        run: python3 fpga/meter/check.py fpga/meter/hw-2026-09-25/n16.txt
+
+      - name: upload bitstreams
+        uses: actions/upload-artifact@v7
+        with:
+          name: ulx3s-bitstreams
+          path: ci/*.bit
