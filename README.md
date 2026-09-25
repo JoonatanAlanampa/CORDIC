@@ -5,8 +5,9 @@
 Standalone sine-generator instrument chip for TinyTapeout Sky130: a
 bit-serial CORDIC engine (verified exhaustively — all 65,536 angles, worst
 error 5 LSB) swept by a DDS, streaming sigma-delta sine on the Audio Pmod
-pin. Powers up playing 440 Hz concert A; 127 switch-selectable frequencies
-(~68 Hz–8.6 kHz, FFT-verified -65 dBc harmonics), a ~2 Hz LED breathe mode, a phase-locked square sync,
+pin. Powers up playing concert A — 438.76 Hz measured at the 25 MHz clock
+(4.9 cents flat of 440); 127 switch-selectable frequencies (67.8 Hz–8.54 kHz
+measured, FFT-verified -65 dBc harmonics), a 1.99 Hz LED breathe mode, a phase-locked square sync,
 and a heartbeat pilot light. 921 cells, one tile, no bus, no host, no
 software.
 
@@ -30,11 +31,11 @@ software.
 | | |
 |---|---|
 | **Power** | ~0.56 mW at the 25 MHz ship clock (OpenSTA estimate at 50 MHz: 1.12 mW, 47% clock tree; leakage 7.8 nW — 0.0007%). A coin cell could hum concert A for ~50 days. |
-| **Performance** | Ships at 25 MHz; signoff-clean at 50 MHz across all corners (incl. ss/100C/1.60V); nominal Fmax ~115 MHz. ~69.6k sine conversions/s at a constant, formally proven 359-cycle period (data-independent timing: no sample jitter). |
+| **Performance** | Ships at 25 MHz; signoff-clean at 50 MHz across all corners (incl. ss/100C/1.60V); nominal Fmax ~115 MHz. 69.44k sine samples/s: one every 360 clocks, measured on the ULX3S — the formally proven constant 359-cycle engine operation plus one re-issue clock (data-independent timing: no sample jitter). |
 | **Area** | 1 tile = 167x108 um ~ 0.018 mm^2; 921 standard cells (~240 flops), 74.0% utilization. |
 
 The bit-serial trade in one line: ~20x less throughput than the parallel
-engine (irrelevant — the ~70 kHz DDS is fully fed) for 2.6x less area
+engine (irrelevant — the 69.4 kHz DDS is fully fed) for 2.6x less area
 (194% -> 74% of a tile) and 4.6x clock margin from 1-bit-adder paths.
 
 ## Verification
