@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: Apache-2.0
 #
 # System tests for CORDIC-1 (1x1 instrument-only): frequency measurement
-# on the pins for the 440 Hz wake-up default and a mid-range code, plus
+# on the pins for the wake-up default (438.76 Hz) and a mid-range code, plus
 # sigma-delta density sanity. (The engine is exhaustively verified over
 # all 65536 angles in unit_cordic.py / run_unit.py.)
 
@@ -10,7 +10,8 @@ import cocotb
 from cocotb.clock import Clock
 from cocotb.triggers import ClockCycles, RisingEdge
 
-FS = 25e6 / 359          # constant-time bit-serial conversion rate at 25 MHz
+FS = 25e6 / 360          # one sample per 359-cycle op + 1 issue clock at 25 MHz
+F_WAKE = 6625 / 2**20 * FS   # 438.76 Hz wake-up tone
 
 
 async def reset(dut, code):
@@ -41,9 +42,9 @@ async def test_wakeup_440(dut):
     await reset(dut, code=0)             # untouched pins = the default tone
     await ClockCycles(dut.clk, 4000)
 
-    f = await measure_hz(dut, 300_000)   # ~5 periods of 440 Hz
-    assert abs(f - 440) / 440 < 0.12, f
-    dut._log.info("wake-up tone: measured %.1f Hz (target 440)", f)
+    f = await measure_hz(dut, 300_000)   # ~5 periods of the wake-up tone
+    assert abs(f - F_WAKE) / F_WAKE < 0.12, (f, F_WAKE)
+    dut._log.info("wake-up tone: measured %.1f Hz (expected %.2f)", f, F_WAKE)
 
 
 @cocotb.test()
@@ -53,7 +54,7 @@ async def test_code64(dut):
     await ClockCycles(dut.clk, 4000)
 
     f = await measure_hz(dut, 60_000)
-    f_exp = 64 * 1024 / 2**20 * FS       # ~4.48 kHz
+    f_exp = 64 * 1024 / 2**20 * FS       # 4.34 kHz
     assert abs(f - f_exp) / f_exp < 0.1, (f, f_exp)
     dut._log.info("code 64: measured %.1f Hz, expected %.1f Hz", f, f_exp)
 

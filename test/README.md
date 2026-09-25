@@ -8,7 +8,7 @@ python run_unit.py   # EXHAUSTIVE engine test: all 65,536 angles vs Python's
                      # spot checks. ~15 minutes.
 
 python run.py        # System tests at the chip pins:
-                     #   - 440 Hz wake-up tone measured (code 0)
+                     #   - 438.76 Hz wake-up tone measured (code 0)
                      #   - code-64 frequency vs the DDS formula
                      #   - sigma-delta density + square-sync frequency lock
                      #   - FFT spectral test: worst harmonic < -40 dBc

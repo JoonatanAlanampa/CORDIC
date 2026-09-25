@@ -43,7 +43,7 @@ if FW_SRC:
     from microcotb.ports.io import IO as REAL_IO  # noqa: N811
 
 CLK_HZ = 25_000_000
-OPS_DIV = 359
+OPS_DIV = 360
 POLL_US = 40.0  # cost of one output-byte read, i.e. the polling sample rate
 
 
@@ -360,7 +360,7 @@ def main():
             "code %d should be unresolvable by polling, got skips: %s"
             % (code, skipped))
     assert any("code 0" in n for n, _, _ in bu._results), \
-        "440 Hz is resolvable by polling and should still have been checked"
+        "The 438.76 Hz wake-up tone is resolvable by polling and should still have been checked"
     print("-> %d codes measured, %d honestly skipped" % (len(bu._results),
                                                          len(skipped)))
 

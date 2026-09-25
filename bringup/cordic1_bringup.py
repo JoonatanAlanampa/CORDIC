@@ -18,7 +18,7 @@ What is actually being proven (all from the pins, no bus on this chip):
                  Measuring it recovers the clock the die really sees; the whole
                  rest of the script is checked against THAT number, not against
                  the frequency we asked the RP2040 PWM for.
-  2. square sync uo[6] = phase[19] of the DDS -> f = inc(code)/2**20 * clk/359.
+  2. square sync uo[6] = phase[19] of the DDS -> f = inc(code)/2**20 * clk/360.
                  Sweeping ui[6:0] and fitting this over 8 codes exercises the
                  CORDIC schedule, the DDS accumulator and the input pins at once.
   3. level bar   uo[5:1] = sine sample, offset binary. A stuck or rail-parked
@@ -41,7 +41,7 @@ except ImportError:  # pragma: no cover - lets the file be imported on a host
 # ---------------------------------------------------------------- design facts
 DESIGN = "tt_um_joonatanalanampa_cordic"
 CLK_HZ = 25_000_000  # info.yaml clock_hz
-OPS_DIV = 359  # constant-time bit-serial conversion, formally proven
+OPS_DIV = 360  # 359-cycle constant-time op (formally proven) + 1 issue clock
 BEAT_BIT = 23  # heartbeat = beat[23] -> period 2**24 clocks
 PHASE_BITS = 20
 
@@ -55,7 +55,7 @@ BIT_SINE = 7
 def dds_inc(code):
     """Phase increment for a frequency code — mirrors src/project.sv."""
     if code == 0:
-        return 6625  # 440.0 Hz wake-up tone
+        return 6625  # 438.76 Hz wake-up tone
     if code == 127:
         return 30  # ~2 Hz breathe mode
     return code << 10
@@ -208,7 +208,7 @@ def measure_pin_hz(pin, pulses=64, timeout_us=1_000_000):
     """Frequency of a ~square signal by averaging `pulses` half-periods.
 
     time_pulse_us quantises to 1 us; averaging 64 pulses keeps the error under
-    ~0.5% even at the top code (8.6 kHz, 58 us half-period). Returns None if
+    ~0.5% even at the top code (8.54 kHz, 58.5 us half-period). Returns None if
     the signal never transitions (stuck pin / dead design).
     """
     total = 0

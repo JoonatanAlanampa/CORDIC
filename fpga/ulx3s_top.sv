@@ -7,7 +7,7 @@
 //   clk_25mhz  -> clk (the ASIC's assumed frequency, exactly)
 //   btn[0]     -> reset (press = reset; it is the pulled-up PWR button)
 //   btn[3]/[4] -> frequency code up/down (~6 steps/s while held);
-//                 power-on code 0 = the 440 Hz wake-up tone,
+//                 power-on code 0 = the 438.76 Hz wake-up tone,
 //                 code 127 (hold up) = ~2 Hz LED breathe mode
 //   led[7:0]   -> uo: sine level bar on led[5:1], heartbeat on led[0],
 //                 led[7]/led[6] carry the sigma-deltas (~half bright)
@@ -34,7 +34,7 @@ module ulx3s_top (
   wire rst_n = btn[0];           // pulled up; pressing pulls low = reset
 
   // wrapper-side frequency code, stepped by the up/down buttons
-  logic [6:0]  freq_code = 7'd0; // power-on: the 440 Hz wake-up default
+  logic [6:0]  freq_code = 7'd0; // power-on: the 438.76 Hz wake-up default
   logic [21:0] tick;             // ~6 Hz repeat at 25 MHz
   always_ff @(posedge clk) begin
     tick <= tick + 22'd1;

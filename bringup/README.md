@@ -45,11 +45,11 @@ sine is) or an RC low-pass (1 kΩ + 100 nF) into a scope.
    the design is not selected, not clocked, or still in reset.
 2. **DDS frequency sweep** — `uo[6]` is `phase[19]`, a square at the output
    frequency. Eight codes (0, 1, 16, 32, 64, 96, 126, 127) are checked
-   against `inc(code)/2**20 * clk/359` from `src/project.sv`. This exercises
+   against `inc(code)/2**20 * clk/360` from `src/project.sv`. This exercises
    the input pins, the DDS accumulator and the constant-time CORDIC schedule
-   in one measurement — the 359-cycle period is what makes the arithmetic
+   in one measurement — the constant 360-clock sample period is what makes the arithmetic
    exact, so a wrong frequency here means the engine, not just the counter.
-   Codes 0 and 127 are the special cases (440 Hz wake-up tone, ~2 Hz breathe).
+   Codes 0 and 127 are the special cases (438.76 Hz wake-up tone, 1.99 Hz breathe).
 3. **level bar** — `uo[5:1]`, the live sine sample in offset binary. Must
    move and span most of its range; a die whose DDS ticks but whose engine is
    dead shows a stuck or rail-parked bar.
@@ -128,5 +128,5 @@ fallbacks worth knowing:
   to polling the output byte. The script then measures how fast it can
   actually read the port and **skips** the codes above roughly a tenth of
   that rate, printing them as `[SKIP]` and listing them under `NOT VERIFIED`
-  in the summary. Expect the top codes (~8.6 kHz) to land there: an aliased
+  in the summary. Expect the top codes (~8.5 kHz) to land there: an aliased
   reading dressed up as a pass would be worse than an admitted gap.
